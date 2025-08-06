@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MikroTik Academy Indonesia - Gerbang Karir Jaringan Profesional</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <!-- Swiper.js CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .step-connector::after { content: ''; position: absolute; top: 50%; left: 100%; width: 100%; height: 2px; background-color: #e5e7eb; z-index: -1; }
+        .step-item:last-child .step-connector::after { display: none; }
+        .faq-item .faq-answer { max-height: 0; overflow: hidden; transition: max-height 0.5s ease-in-out; }
+        .faq-item.active .faq-answer { max-height: 500px; }
+        .faq-item.active .faq-icon { transform: rotate(180deg); }
+        .sticky-header { position: sticky; top: 0; z-index: 50; transition: all 0.3s ease-in-out; }
+        .filter-box { max-height: 0; overflow: hidden; transition: all 0.5s ease-in-out; padding-top: 0 !important; padding-bottom: 0 !important; margin-bottom: 0 !important; border: 0px; }
+        .filter-box.open { max-height: 500px; padding-top: 1.5rem !important; padding-bottom: 1.5rem !important; margin-bottom: 2rem !important; border-width: 1px; }
+        #map { height: 500px; z-index: 10; }
+        /* Style untuk Slider Hero */
+        #hero { position: relative; overflow: hidden; }
+        .swiper-slide {
+            background-size: cover;
+            background-position: center;
+        }
+        .hero-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, rgba(17, 24, 39, 0.7) 0%, rgba(17, 24, 39, 0.4) 50%, rgba(17, 24, 39, 0.1) 100%);
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+    <header id="main-header" class="bg-white/80 backdrop-blur-lg shadow-sm sticky-header">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="text-2xl font-bold text-sky-600">
+                    MikroTik<span class="font-normal text-gray-700">Academy.id</span>
+                </div>
+                <nav class="hidden md:flex items-center space-x-6">
+                    <a href="#tentang" class="text-gray-600 hover:text-sky-600 transition">Tentang</a>
+                    <a href="#benefit" class="text-gray-600 hover:text-sky-600 transition">Benefit</a>
+                    <a href="#syarat" class="text-gray-600 hover:text-sky-600 transition">Syarat</a>
+                    <a href="#lokasi" class="text-gray-600 hover:text-sky-600 transition">Lokasi</a>
+                    <a href="#trainer" class="text-gray-600 hover:text-sky-600 transition">Trainer</a>
+                    <a href="/blog.html" class="text-gray-600 hover:text-sky-600 transition">Blog</a>
+                    <a href="#faq" class="text-gray-600 hover:text-sky-600 transition">FAQ</a>
+                </nav>
+                <a href="/login.html" id="header-cta-button" class="hidden md:inline-block bg-sky-600 text-white font-semibold px-5 py-2 rounded-lg hover:bg-sky-700 transition shadow-md">Login Trainer</a>
+                <button id="mobile-menu-button" class="md:hidden text-gray-700 focus:outline-none">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+                </button>
+            </div>
+        </div>
+        <div id="mobile-menu" class="hidden md:hidden bg-white px-6 pt-2 pb-4">
+            <a href="#tentang" class="block py-2 text-gray-600 hover:text-sky-600">Tentang</a>
+            <a href="#benefit" class="block py-2 text-gray-600 hover:text-sky-600">Benefit</a>
+            <a href="#syarat" class="block py-2 text-gray-600 hover:text-sky-600">Syarat</a>
+            <a href="#lokasi" class="block py-2 text-gray-600 hover:text-sky-600">Lokasi</a>
+            <a href="#trainer" class="block py-2 text-gray-600 hover:text-sky-600">Trainer</a>
+            <a href="/blog.html" class="block py-2 text-gray-600 hover:text-sky-600">Blog</a>
+            <a href="#faq" class="block py-2 text-gray-600 hover:text-sky-600">FAQ</a>
+            <a href="/login.html" id="mobile-cta-button" class="mt-4 block w-full text-center bg-sky-600 text-white font-semibold px-5 py-2 rounded-lg hover:bg-sky-700">Login Trainer</a>
+        </div>
+    </header>
+    <main>
+        <section id="hero" class="text-white">
+            <!-- Slider Container -->
+            <div class="swiper hero-slider h-[60vh] md:h-[80vh]">
+                <div class="swiper-wrapper">
+                    <!-- Slide 1 -->
+                    <div class="swiper-slide" style="background-image: url('image/bg-home.jpg');"></div>
+                    <!-- Slide 2 -->
+                    <div class="swiper-slide" style="background-image: url('https://placehold.co/1920x1080/164e63/FFFFFF?text=Siswa+Belajar');"></div>
+                    <!-- Slide 3 -->
+                    <div class="swiper-slide" style="background-image: url('https://placehold.co/1920x1080/0891b2/FFFFFF?text=Perangkat+MikroTik');"></div>
+                </div>
+            </div>
+            <!-- Overlay Gelap -->
+            <div class="hero-overlay"></div>
+            <!-- Konten Teks di Kiri -->
+            <div class="container mx-auto px-6 h-full absolute top-0 left-0 right-0 z-10">
+                <div class="flex items-center h-full">
+                    <div class="w-full md:w-1/2 lg:w-2/5 bg-black/50 backdrop-blur-sm p-8 rounded-xl border border-white/20">
+                        <h1 class="text-4xl md:text-5xl font-extrabold leading-tight mb-4">Gerbang Menuju Karir Profesional Jaringan</h1>
+                        <p class="text-lg md:text-xl text-gray-200 mb-8">Temukan sekolah mitra dan trainer bersertifikasi di seluruh Indonesia untuk memulai perjalananmu sebagai ahli jaringan bersama MikroTik.</p>
+                        <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                            <a href="#lokasi" class="bg-sky-600 text-white font-semibold px-8 py-3 rounded-lg hover:bg-sky-700 transition-transform transform hover:scale-105 shadow-xl w-full sm:w-auto text-center">Cari Academy Terdekat</a>
+                            <a href="#benefit" class="bg-white text-sky-600 font-semibold px-8 py-3 rounded-lg hover:bg-gray-100 transition-transform transform hover:scale-105 shadow-xl w-full sm:w-auto text-center">Pelajari Program</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section id="tentang" class="py-20 bg-white">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold text-gray-800">Apa itu MikroTik Academy?</h2>
+                    <p class="text-gray-600 mt-4 max-w-2xl mx-auto">Program yang dirancang untuk memperkenalkan dunia jaringan kepada institusi pendidikan, mempersiapkan siswa dengan pengetahuan fundamental dan sertifikasi yang diakui industri.</p>
+                </div>
+                <div class="grid md:grid-cols-2 gap-12 items-center">
+                    <div class="prose max-w-none text-gray-600">
+                        <p>MikroTik Academy adalah program kerjasama antara MikroTik dan institusi pendidikan seperti universitas, sekolah kejuruan, dan lembaga training. Tujuannya adalah untuk menjalankan kelas MikroTik bagi para siswa dengan menggunakan kurikulum resmi MTCNA (MikroTik Certified Network Associate).</p>
+                        <p>Institusi yang berpartisipasi, yang disebut MikroTik Academy, akan mendapatkan materi ajar, lisensi RouterOS gratis, dan kesempatan bagi siswanya untuk mengikuti ujian sertifikasi MTCNA dengan biaya terjangkau atau bahkan gratis.</p>
+                    </div>
+                    <div class="space-y-8">
+                        <div class="flex items-start space-x-4">
+                            <div class="flex-shrink-0 bg-sky-100 text-sky-600 p-4 rounded-full">
+                                <span class="text-2xl font-bold">📚</span>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-semibold text-gray-800">Kurikulum Standar Internasional</h3>
+                                <p class="text-gray-600 mt-1">Materi ajar berbasis kurikulum MTCNA resmi yang relevan dengan kebutuhan industri jaringan saat ini.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start space-x-4">
+                            <div class="flex-shrink-0 bg-sky-100 text-sky-600 p-4 rounded-full">
+                                <span class="text-2xl font-bold">🎓</span>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-semibold text-gray-800">Sertifikasi MTCNA Gratis</h3>
+                                <p class="text-gray-600 mt-1">Siswa berprestasi berkesempatan mengikuti ujian sertifikasi MTCNA tanpa biaya, sebuah nilai tambah yang luar biasa.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start space-x-4">
+                            <div class="flex-shrink-0 bg-sky-100 text-sky-600 p-4 rounded-full">
+                                <span class="text-2xl font-bold">🌍</span>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-semibold text-gray-800">Diakui Industri Global</h3>
+                                <p class="text-gray-600 mt-1">Lulusan program memiliki bekal sertifikasi yang diakui secara internasional, membuka pintu karir yang lebih luas.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section id="benefit" class="py-20">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold text-gray-800">Kenapa Harus Gabung MikroTik Academy?</h2>
+                    <p class="text-gray-600 mt-4 max-w-2xl mx-auto">Program ini memberikan keuntungan nyata bagi semua pihak yang terlibat, mulai dari institusi hingga individu.</p>
+                </div>
+                <div class="grid md:grid-cols-3 gap-8">
+                    <div class="bg-white p-8 rounded-xl shadow-lg hover:shadow-2xl hover:-translate-y-2 transition-all duration-300">
+                        <h3 class="text-2xl font-bold text-sky-600 mb-4">Untuk Sekolah/Kampus</h3>
+                        <ul class="space-y-3 text-gray-600 list-disc list-inside">
+                            <li>Meningkatkan citra dan akreditasi institusi.</li>
+                            <li>Menyediakan kurikulum jaringan yang relevan.</li>
+                            <li>Mendapatkan lisensi RouterOS Level 4 gratis.</li>
+                            <li>Menjadi bagian dari jaringan akademi global.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-white p-8 rounded-xl shadow-lg hover:shadow-2xl hover:-translate-y-2 transition-all duration-300">
+                        <h3 class="text-2xl font-bold text-amber-600 mb-4">Untuk Siswa/Mahasiswa</h3>
+                        <ul class="space-y-3 text-gray-600 list-disc list-inside">
+                            <li>Kesempatan ujian sertifikasi MTCNA gratis.</li>
+                            <li>Mendapatkan pengetahuan praktis siap kerja.</li>
+                            <li>Materi ajar yang selalu ter-update.</li>
+                            <li>Meningkatkan nilai jual di pasar kerja.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-white p-8 rounded-xl shadow-lg hover:shadow-2xl hover:-translate-y-2 transition-all duration-300">
+                        <h3 class="text-2xl font-bold text-emerald-600 mb-4">Untuk Trainer</h3>
+                        <ul class="space-y-3 text-gray-600 list-disc list-inside">
+                            <li>Pengakuan resmi sebagai MikroTik Academy Trainer.</li>
+                            <li>Akses eksklusif ke materi training resmi.</li>
+                            <li>Membangun portofolio dan jaringan profesional.</li>
+                            <li>Kesempatan untuk terus mengembangkan diri.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section id="syarat" class="py-20 bg-white">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold text-gray-800">Cara & Syarat Pendaftaran</h2>
+                    <p class="text-gray-600 mt-4 max-w-2xl mx-auto">Ikuti langkah-langkah mudah berikut untuk mendaftarkan institusi Anda sebagai MikroTik Academy.</p>
+                </div>
+                <div class="relative w-full max-w-4xl mx-auto">
+                    <div class="grid sm:grid-cols-2 md:grid-cols-4 gap-8 text-center">
+                        <div class="step-item relative">
+                            <div class="step-connector">
+                                <div class="mx-auto bg-sky-600 text-white w-16 h-16 rounded-full flex items-center justify-center text-2xl font-bold shadow-lg">1</div>
+                            </div>
+                            <h4 class="mt-6 text-lg font-semibold">Persiapan Dokumen</h4>
+                            <p class="mt-2 text-sm text-gray-600">Siapkan surat permohonan resmi, profil lab, dan data calon trainer.</p>
+                        </div>
+                        <div class="step-item relative">
+                            <div class="step-connector">
+                                <div class="mx-auto bg-sky-600 text-white w-16 h-16 rounded-full flex items-center justify-center text-2xl font-bold shadow-lg">2</div>
+                            </div>
+                            <h4 class="mt-6 text-lg font-semibold">Isi Formulir Online</h4>
+                            <p class="mt-2 text-sm text-gray-600">Lengkapi formulir pendaftaran di website resmi MikroTik.</p>
+                        </div>
+                        <div class="step-item relative">
+                            <div class="step-connector">
+                                <div class="mx-auto bg-sky-600 text-white w-16 h-16 rounded-full flex items-center justify-center text-2xl font-bold shadow-lg">3</div>
+                            </div>
+                            <h4 class="mt-6 text-lg font-semibold">Proses Verifikasi</h4>
+                            <p class="mt-2 text-sm text-gray-600">Tim MikroTik akan meninjau dan memverifikasi permohonan Anda.</p>
+                        </div>
+                        <div class="step-item relative">
+                             <div class="mx-auto bg-sky-600 text-white w-16 h-16 rounded-full flex items-center justify-center text-2xl font-bold shadow-lg">4</div>
+                            <h4 class="mt-6 text-lg font-semibold">Pengumuman & MoU</h4>
+                            <p class="mt-2 text-sm text-gray-600">Jika disetujui, Anda akan dihubungi untuk penandatanganan MoU.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-16 max-w-3xl mx-auto bg-slate-50 p-8 rounded-lg border border-slate-200">
+                    <h3 class="text-2xl font-bold text-center mb-6">Persyaratan Utama</h3>
+                    <ul class="space-y-4 text-gray-700">
+                        <li class="flex items-start"><span class="text-sky-500 mr-3 mt-1">✓</span><span>Institusi pendidikan formal (SMK, Universitas, Politeknik).</span></li>
+                        <li class="flex items-start"><span class="text-sky-500 mr-3 mt-1">✓</span><span>Memiliki ruang lab komputer dengan minimal 10 set PC.</span></li>
+                        <li class="flex items-start"><span class="text-sky-500 mr-3 mt-1">✓</span><span>Memiliki minimal 1 calon trainer dengan sertifikasi MTCNA dan MTCRE.</span></li>
+                        <li class="flex items-start"><span class="text-sky-500 mr-3 mt-1">✓</span><span>Memiliki akses internet yang memadai untuk kegiatan lab.</span></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+        <section id="lokasi" class="py-20">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                    <div class="inline-flex items-center gap-3">
+                        <h2 class="text-3xl md:text-4xl font-bold text-gray-800">Temukan Akademi</h2>
+                        <button id="toggle-academy-search" title="Buka/Tutup Pencarian" class="p-2 rounded-full hover:bg-gray-200 transition">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                        </button>
+                    </div>
+                    <p class="text-gray-600 mt-4 max-w-2xl mx-auto">Lihat sebaran lokasi pada peta dan gunakan filter untuk mencari berdasarkan provinsi atau nama.</p>
+                </div>
+                
+                <div id="map" class="w-full rounded-lg shadow-lg mb-8 border-2 border-white"></div>
+
+                <div id="academy-filter-box" class="filter-box bg-white p-6 rounded-lg shadow-md border-gray-200">
+                    <div class="grid md:grid-cols-3 gap-4">
+                        <input type="text" id="search-academy" placeholder="Cari nama sekolah atau kota..." class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition">
+                        <select id="filter-province" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition">
+                            <option value="">Semua Provinsi</option>
+                        </select>
+                        <button id="reset-filter-academies" class="w-full bg-gray-600 text-white p-3 rounded-lg hover:bg-gray-700 transition">Reset Filter</button>
+                    </div>
+                </div>
+                <div id="academy-list" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                </div>
+                <div id="no-results-academies" class="hidden text-center py-12">
+                    <p class="text-xl text-gray-500">Oops! Tidak ada akademi yang cocok dengan pencarian Anda.</p>
+                </div>
+                <div id="academy-loader" class="text-center mt-8">
+                    <button id="load-more-academies" class="bg-sky-600 text-white font-semibold px-6 py-2 rounded-lg hover:bg-sky-700 transition shadow-md">Tampilkan Semua</button>
+                </div>
+            </div>
+        </section>
+        <section id="trainer" class="py-20 bg-white">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                     <div class="inline-flex items-center gap-3">
+                        <h2 class="text-3xl md:text-4xl font-bold text-gray-800">Trainer Bersertifikasi Kami</h2>
+                        <button id="toggle-trainer-search" title="Buka/Tutup Pencarian" class="p-2 rounded-full hover:bg-gray-200 transition">
+                             <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                        </button>
+                    </div>
+                    <p class="text-gray-600 mt-4 max-w-2xl mx-auto">Para ahli yang siap membimbing Anda menjadi profesional jaringan.</p>
+                </div>
+                <div id="trainer-filter-box" class="filter-box bg-white p-6 rounded-lg shadow-md border-gray-200">
+                    <div class="grid md:grid-cols-3 gap-4">
+                        <input type="text" id="search-trainer" placeholder="Cari nama trainer..." class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition">
+                        <select id="filter-trainer-academy" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition">
+                            <option value="">Semua Sekolah</option>
+                        </select>
+                        <button id="reset-filter-trainers" class="w-full bg-gray-600 text-white p-3 rounded-lg hover:bg-gray-700 transition">Reset Filter</button>
+                    </div>
+                </div>
+                <div id="trainer-list" class="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
+                </div>
+                 <div id="no-results-trainers" class="hidden text-center py-12">
+                    <p class="text-xl text-gray-500">Oops! Tidak ada trainer yang cocok dengan pencarian Anda.</p>
+                </div>
+                 <div id="trainer-loader" class="text-center mt-12">
+                    <button id="load-more-trainers" class="bg-sky-600 text-white font-semibold px-6 py-2 rounded-lg hover:bg-sky-700 transition shadow-md">Tampilkan Semua</button>
+                </div>
+            </div>
+        </section>
+        <section id="faq" class="py-20">
+            <div class="container mx-auto px-6 max-w-4xl">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold text-gray-800">Frequently Asked Questions (FAQ)</h2>
+                    <p class="text-gray-600 mt-4 max-w-2xl mx-auto">Jawaban untuk pertanyaan yang paling sering diajukan seputar program MikroTik Academy.</p>
+                </div>
+                <div id="faq-container" class="space-y-4">
+                </div>
+            </div>
+        </section>
+    </main>
+    <footer class="bg-gray-800 text-white pt-16 pb-8">
+        <div class="container mx-auto px-6">
+            <div class="grid md:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <h3 class="text-xl font-bold text-sky-400 mb-4">MikroTikAcademy.id</h3>
+                    <p class="text-gray-400">Portal informasi terpusat untuk program MikroTik Academy di seluruh Indonesia.</p>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Navigasi</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#tentang" class="text-gray-400 hover:text-white">Tentang</a></li>
+                        <li><a href="#benefit" class="text-gray-400 hover:text-white">Benefit</a></li>
+                        <li><a href="#lokasi" class="text-gray-400 hover:text-white">Lokasi</a></li>
+                        <li><a href="#trainer" class="text-gray-400 hover:text-white">Trainer</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Kontak</h3>
+                    <p class="text-gray-400">info@mikrotikacademy.id</p>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Media Sosial</h3>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-white">LinkedIn</a>
+                        <a href="#" class="text-gray-400 hover:text-white">Facebook</a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 text-center pt-6">
+                <p class="text-gray-400 text-sm mb-2">Dikelola oleh <strong class="font-semibold text-gray-200">PT. Axelbit</strong> & <strong class="font-semibold text-gray-200">BelajarMikroTik</strong></p>
+                <p class="text-gray-500 text-sm">&copy; 2025 MikroTikAcademy.id. Seluruh hak cipta dilindungi.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Swiper.js JS -->
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async function() {
+            // --- Inisialisasi Slider Hero ---
+            const swiper = new Swiper('.hero-slider', {
+                loop: true,
+                effect: 'fade',
+                autoplay: {
+                    delay: 5000,
+                    disableOnInteraction: false,
+                },
+            });
+
+            // --- Skrip untuk mengecek status login ---
+            async function checkLoginStatus() {
+                try {
+                    const response = await fetch('/api/me');
+                    if (response.ok) {
+                        const headerBtn = document.getElementById('header-cta-button');
+                        const mobileBtn = document.getElementById('mobile-cta-button');
+                        if (headerBtn) {
+                            headerBtn.textContent = 'Dashboard';
+                            headerBtn.href = '/dashboard.html';
+                            headerBtn.classList.remove('bg-sky-600', 'hover:bg-sky-700');
+                            headerBtn.classList.add('bg-amber-500', 'hover:bg-amber-600');
+                        }
+                        if (mobileBtn) {
+                            mobileBtn.textContent = 'Dashboard';
+                            mobileBtn.href = '/dashboard.html';
+                            mobileBtn.classList.remove('bg-sky-600', 'hover:bg-sky-700');
+                            mobileBtn.classList.add('bg-amber-500', 'hover:bg-amber-600');
+                        }
+                    }
+                } catch (error) {
+                    console.log('User belum login atau server tidak aktif.');
+                }
+            }
+            await checkLoginStatus();
+
+            // --- Skrip utama untuk fungsionalitas halaman ---
+            let allAcademies = [];
+            let allTrainers = [];
+
+            try {
+                const response = await fetch('/api/data');
+                const data = await response.json();
+                allAcademies = data.academies;
+                allTrainers = data.trainers;
+            } catch (error) {
+                console.error('Gagal memuat data:', error);
+                document.querySelector('main').innerHTML = '<p class="text-center text-red-500 py-20">Gagal memuat data dari server. Pastikan server sudah berjalan.</p>';
+                return;
+            }
+
+            const faqs = [
+                { q: 'Apakah program MikroTik Academy berbayar?', a: 'Pendaftaran program untuk institusi tidak dipungut biaya. Namun, mungkin ada biaya yang terkait dengan training trainer atau penyelenggaraan ujian sertifikasi, tergantung kebijakan MikroTik.' },
+                { q: 'Siapa saja yang boleh mendaftar sebagai MikroTik Academy?', a: 'Program ini ditujukan untuk institusi pendidikan formal seperti Universitas, Politeknik, Sekolah Tinggi, dan Sekolah Menengah Kejuruan (SMK).' },
+                { q: 'Berapa lama masa berlaku sertifikat MTCNA?', a: 'Sertifikat MTCNA (MikroTik Certified Network Associate) berlaku selama 3 tahun sejak tanggal kelulusan ujian.' },
+                { q: 'Apa benefit utama bagi siswa yang lulus dari program ini?', a: 'Siswa mendapatkan pengetahuan fundamental jaringan yang kuat, pengalaman praktik dengan perangkat MikroTik, dan sertifikasi MTCNA yang diakui secara global, yang sangat meningkatkan prospek karir mereka.' },
+            ];
+
+            const ACADEMY_LIMIT = 6;
+            const TRAINER_LIMIT = 8;
+            let isShowingAllAcademies = false;
+            let isShowingAllTrainers = false;
+            let currentFilteredAcademies = [];
+            let currentFilteredTrainers = [];
+
+            const academyList = document.getElementById('academy-list');
+            const searchAcademyInput = document.getElementById('search-academy');
+            const provinceFilter = document.getElementById('filter-province');
+            const noResultsAcademies = document.getElementById('no-results-academies');
+            const resetAcademiesBtn = document.getElementById('reset-filter-academies');
+            const loadMoreAcademiesBtn = document.getElementById('load-more-academies');
+            const academyLoader = document.getElementById('academy-loader');
+            const toggleAcademySearchBtn = document.getElementById('toggle-academy-search');
+            const academyFilterBox = document.getElementById('academy-filter-box');
+            const trainerList = document.getElementById('trainer-list');
+            const searchTrainerInput = document.getElementById('search-trainer');
+            const trainerAcademyFilter = document.getElementById('filter-trainer-academy');
+            const noResultsTrainers = document.getElementById('no-results-trainers');
+            const resetTrainersBtn = document.getElementById('reset-filter-trainers');
+            const loadMoreTrainersBtn = document.getElementById('load-more-trainers');
+            const trainerLoader = document.getElementById('trainer-loader');
+            const toggleTrainerSearchBtn = document.getElementById('toggle-trainer-search');
+            const trainerFilterBox = document.getElementById('trainer-filter-box');
+            const faqContainer = document.getElementById('faq-container');
+            let map;
+            let markersLayer;
+
+            function initializeMap() {
+                map = L.map('map').setView([-2.5489, 118.0149], 5);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    maxZoom: 19,
+                    attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+                }).addTo(map);
+                markersLayer = L.layerGroup().addTo(map);
+            }
+
+            function updateMapMarkers(academiesToMark) {
+                markersLayer.clearLayers();
+                if (academiesToMark.length > 0) {
+                    const bounds = [];
+                    academiesToMark.forEach(academy => {
+                        if (academy.lat && academy.lon) {
+                            const marker = L.marker([academy.lat, academy.lon]).addTo(markersLayer)
+                                .bindPopup(`<b>${academy.name}</b><br>${academy.city}`);
+                            bounds.push([academy.lat, academy.lon]);
+                        }
+                    });
+                    if (bounds.length > 0) {
+                       map.fitBounds(bounds, { padding: [50, 50], maxZoom: 12 });
+                    }
+                } else {
+                    map.setView([-2.5489, 118.0149], 5);
+                }
+            }
+            
+            function renderAcademies() {
+                academyList.innerHTML = '';
+                const academiesToRender = isShowingAllAcademies ? currentFilteredAcademies : currentFilteredAcademies.slice(0, ACADEMY_LIMIT);
+
+                if (currentFilteredAcademies.length === 0) {
+                    noResultsAcademies.classList.remove('hidden');
+                    academyLoader.classList.add('hidden');
+                } else {
+                    noResultsAcademies.classList.add('hidden');
+                    if (currentFilteredAcademies.length > ACADEMY_LIMIT) {
+                        academyLoader.classList.remove('hidden');
+                        loadMoreAcademiesBtn.textContent = isShowingAllAcademies ? 'Tampilkan Lebih Sedikit' : 'Tampilkan Semua';
+                    } else {
+                        academyLoader.classList.add('hidden');
+                    }
+                }
+
+                academiesToRender.forEach(academy => {
+                    const academyCard = `
+                        <div class="bg-white p-6 rounded-lg border border-gray-200 hover:shadow-md transition cursor-pointer" onclick="flyToLocation(${academy.lat}, ${academy.lon})">
+                            <h4 class="font-bold text-lg text-sky-700">${academy.name}</h4>
+                            <p class="text-gray-600 text-sm">${academy.city}, ${academy.province}</p>
+                            <p class="text-gray-500 text-sm mt-2">Trainer: ${academy.trainer}</p>
+                        </div>
+                    `;
+                    academyList.innerHTML += academyCard;
+                });
+            }
+
+            window.flyToLocation = function(lat, lon) {
+                if (lat && lon) {
+                    map.flyTo([lat, lon], 14);
+                }
+            }
+
+            function populateProvinces() {
+                const provinces = [...new Set(allAcademies.map(a => a.province))].sort();
+                provinces.forEach(province => {
+                    const option = document.createElement('option');
+                    option.value = province;
+                    option.textContent = province;
+                    provinceFilter.appendChild(option);
+                });
+            }
+
+            function filterAndRenderAcademies() {
+                const searchTerm = searchAcademyInput.value.toLowerCase();
+                const selectedProvince = provinceFilter.value;
+                currentFilteredAcademies = allAcademies.filter(academy => {
+                    const matchesSearch = academy.name.toLowerCase().includes(searchTerm) || academy.city.toLowerCase().includes(searchTerm);
+                    const matchesProvince = selectedProvince === '' || academy.province === selectedProvince;
+                    return matchesSearch && matchesProvince;
+                });
+                isShowingAllAcademies = false; 
+                renderAcademies();
+                updateMapMarkers(currentFilteredAcademies);
+            }
+
+            function renderTrainers() {
+                trainerList.innerHTML = '';
+                const trainersToRender = isShowingAllTrainers ? currentFilteredTrainers : currentFilteredTrainers.slice(0, TRAINER_LIMIT);
+                
+                if (currentFilteredTrainers.length === 0) {
+                    noResultsTrainers.classList.remove('hidden');
+                    trainerLoader.classList.add('hidden');
+                } else {
+                    noResultsTrainers.classList.add('hidden');
+                    if (currentFilteredTrainers.length > TRAINER_LIMIT) {
+                        trainerLoader.classList.remove('hidden');
+                        loadMoreTrainersBtn.textContent = isShowingAllTrainers ? 'Tampilkan Lebih Sedikit' : 'Tampilkan Semua';
+                    } else {
+                        trainerLoader.classList.add('hidden');
+                    }
+                }
+
+                trainersToRender.forEach(trainer => {
+                    const trainerCard = `
+                        <div class="bg-slate-50 text-center p-6 rounded-xl border border-slate-200 hover:bg-white hover:shadow-xl transition-all duration-300">
+                            <img src="${trainer.img}" alt="${trainer.name}" class="w-24 h-24 rounded-full mx-auto mb-4 object-cover shadow-md">
+                            <h4 class="font-bold text-lg">${trainer.name}</h4>
+                            <p class="text-sky-600 font-semibold text-sm">${trainer.certs}</p>
+                            <p class="text-gray-500 text-sm mt-2">${trainer.academy}</p>
+                        </div>
+                    `;
+                    trainerList.innerHTML += trainerCard;
+                });
+            }
+
+            function populateTrainerAcademies() {
+                const academies = [...new Set(allTrainers.map(t => t.academy))].sort();
+                academies.forEach(academy => {
+                    const option = document.createElement('option');
+                    option.value = academy;
+                    option.textContent = academy;
+                    trainerAcademyFilter.appendChild(option);
+                });
+            }
+
+            function filterAndRenderTrainers() {
+                const searchTerm = searchTrainerInput.value.toLowerCase();
+                const selectedAcademy = trainerAcademyFilter.value;
+                currentFilteredTrainers = allTrainers.filter(trainer => {
+                    const matchesSearch = trainer.name.toLowerCase().includes(searchTerm);
+                    const matchesAcademy = selectedAcademy === '' || trainer.academy === selectedAcademy;
+                    return matchesSearch && matchesAcademy;
+                });
+                isShowingAllTrainers = false;
+                renderTrainers();
+            }
+            
+            function renderFaqs() {
+                faqContainer.innerHTML = '';
+                faqs.forEach((faq) => {
+                    const faqItem = `
+                        <div class="faq-item bg-white border border-gray-200 rounded-lg">
+                            <button class="faq-question w-full flex justify-between items-center text-left p-5 font-semibold text-gray-800 focus:outline-none">
+                                <span>${faq.q}</span>
+                                <span class="faq-icon transition-transform duration-300 transform">▼</span>
+                            </button>
+                            <div class="faq-answer px-5 pb-5 text-gray-600">
+                                <p>${faq.a}</p>
+                            </div>
+                        </div>
+                    `;
+                    faqContainer.innerHTML += faqItem;
+                });
+
+                document.querySelectorAll('.faq-question').forEach(button => {
+                    button.addEventListener('click', () => {
+                        const item = button.parentElement;
+                        item.classList.toggle('active');
+                    });
+                });
+            }
+
+            toggleAcademySearchBtn.addEventListener('click', () => academyFilterBox.classList.toggle('open'));
+            searchAcademyInput.addEventListener('input', filterAndRenderAcademies);
+            provinceFilter.addEventListener('change', filterAndRenderAcademies);
+            resetAcademiesBtn.addEventListener('click', () => {
+                searchAcademyInput.value = '';
+                provinceFilter.value = '';
+                filterAndRenderAcademies();
+            });
+            loadMoreAcademiesBtn.addEventListener('click', () => {
+                isShowingAllAcademies = !isShowingAllAcademies;
+                renderAcademies();
+            });
+            toggleTrainerSearchBtn.addEventListener('click', () => trainerFilterBox.classList.toggle('open'));
+            searchTrainerInput.addEventListener('input', filterAndRenderTrainers);
+            trainerAcademyFilter.addEventListener('change', filterAndRenderTrainers);
+            resetTrainersBtn.addEventListener('click', () => {
+                searchTrainerInput.value = '';
+                trainerAcademyFilter.value = '';
+                filterAndRenderTrainers();
+            });
+            loadMoreTrainersBtn.addEventListener('click', () => {
+                isShowingAllTrainers = !isShowingAllTrainers;
+                renderTrainers();
+            });
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenuButton.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+            document.querySelectorAll('#mobile-menu a, footer a[href^="#"], nav a[href^="#"]').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    const targetId = link.getAttribute('href');
+                    if (targetId.startsWith('#')) {
+                        const targetElement = document.querySelector(targetId);
+                        if (targetElement) {
+                            e.preventDefault();
+                            targetElement.scrollIntoView({ behavior: 'smooth' });
+                        }
+                    }
+                    if (mobileMenu.contains(link) || mobileMenu.classList.contains('hidden') === false) {
+                       mobileMenu.classList.add('hidden');
+                    }
+                });
+            });
+
+            initializeMap();
+            populateProvinces();
+            filterAndRenderAcademies();
+            populateTrainerAcademies();
+            filterAndRenderTrainers();
+            renderFaqs();
+        });
+    </script>
+</body>
+</html>
